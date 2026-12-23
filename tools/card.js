@@ -1,0 +1,6 @@
+// Makes card.png from one frame of the film: node tools/card.js frame.jpg
+import { createRequire } from 'module'; import { readFileSync } from 'fs';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright'), here = new URL('..', import.meta.url).pathname, b64 = f => readFileSync(f).toString('base64');
+const b = await chromium.launch({ executablePath: process.env.CHROME || undefined }), p = await b.newPage({ viewport: { width: 1200, height: 675 } });
+await p.setContent(`<style>@font-face{font-family:T;src:url(data:font/woff2;base64,${b64(here + 'src/fonts/title.woff2')})}@font-face{font-family:U;src:url(data:font/woff2;base64,${b64(here + 'src/fonts/ui800.woff2')})}body{margin:0;background:#04323a}.i{position:absolute;inset:0;background:url(data:image/jpeg;base64,${b64(process.argv[2])}) 0 0/1200px}.b{position:absolute;left:0;right:0;bottom:0;padding:16px 34px 22px;background:#04323a}h1{margin:0;font:400 84px/1 T;color:#ffc53d}p{margin:4px 0 0;font:32px U;color:#fff}</style><div class=i></div><div class=b><h1>Caustic Remarks</h1><p>A clear tile that bends sunlight into your picture</p></div>`);
+await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: here + 'card.png' }); await b.close();

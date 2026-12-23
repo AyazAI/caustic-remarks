@@ -1,0 +1,17 @@
+{
+  "name": "caustic-remarks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test/tile.test.js && node test/page.test.js"
+  },
+  "devDependencies": {
+    "@fontsource/monoton": "^5.3.1",
+    "@fontsource/rethink-sans": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

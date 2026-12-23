@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caustic Remarks: a clear tile that bends sunlight into your picture</title>
+<meta name="description" content="Pick a picture. The page works out a bumpy clear tile that bends sunlight into it, and saves the file for making one.">
+<meta property="og:title" content="Caustic Remarks">
+<meta property="og:description" content="A clear tile that bends sunlight into your picture.">
+<meta property="og:image" content="https://ayazai.github.io/caustic-remarks/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23119aa3'/><rect x='6' y='6' width='20' height='20' rx='3' fill='%23ffc53d'/></svg>">
+<style>
+@font-face{font-family:Title;src:url(FONT_TITLE)}
+@font-face{font-family:UI;font-weight:500;src:url(FONT_UI500)}
+@font-face{font-family:UI;font-weight:800;src:url(FONT_UI800)}
+:root{--ink:#05333a;--soft:#3d666c;--sheet:#f1fbfa;--line:#b9dcdb;--pool:#0b7c86;--coral:#d8301c;--sun:#ffc53d}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:500 15px/1.45 UI,system-ui,sans-serif;color:var(--ink);background:#0a5b63;overflow:hidden}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#stage:active{cursor:grabbing}
+h1{position:fixed;left:28px;top:20px;font:400 clamp(28px,3.7vw,50px)/.95 Title,UI;color:#fff3d0;pointer-events:none;text-shadow:0 2px 14px #033a}
+aside{position:fixed;right:16px;top:16px;bottom:16px;width:348px;background:var(--sheet);border-radius:14px;overflow:auto;padding:20px;scrollbar-width:thin}
+aside>p:first-child{font-weight:800;font-size:19px;line-height:1.25;text-wrap:balance}
+.pics{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0 10px}
+.pics button{aspect-ratio:1;border:0;border-radius:8px;padding:0;background:var(--ink) center/cover;color:#fff;font:800 12.5px UI;cursor:pointer}
+.pics button[aria-pressed=true]{outline:3px solid var(--coral);outline-offset:2px}
+.with{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:start}
+#pad{width:128px;height:128px;border-radius:8px;background:#000;display:block;touch-action:none}
+.drawing #pad{width:100%;height:auto;aspect-ratio:1;cursor:crosshair}.drawing .with{grid-template-columns:1fr}
+input[type=text]{width:100%;font:800 17px UI;padding:9px 10px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.hint{font-size:13.5px;color:var(--soft)}
+label.s{display:grid;grid-template-columns:1fr auto;margin-top:13px;font-weight:800;font-size:14px}
+label.s output{font-variant-numeric:tabular-nums}
+label.s input{grid-column:1/3;width:100%;accent-color:var(--pool);height:24px;margin:0}
+label.s small{grid-column:1/3;font:500 13px/1.35 UI;color:var(--soft)}
+#slidebox{position:fixed;left:28px;bottom:24px;width:min(420px,calc(100vw - 440px));background:#04323aee;color:#fff;border-radius:14px;padding:12px 16px 14px}
+#slidebox label.s{margin:0}#slidebox small{color:#bfe3e2}#slidebox input{accent-color:var(--sun)}
+#slidebox .row{display:flex;gap:8px;margin-top:10px}
+button.b{font:800 14px UI;border:0;border-radius:9px;padding:10px 13px;cursor:pointer;background:var(--ink);color:#fff}
+#slidebox .b{background:#fff;color:var(--ink);flex:1}
+button.go{background:var(--coral);width:100%;font-size:16px;padding:13px}
+hr{border:0;border-top:2px solid var(--line);margin:18px 0 14px}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:14px}dd{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.hot{background:#ffe3dc;border-radius:10px;padding:12px 13px;margin:14px 0;font-size:14px;color:#5c1308}.hot b{display:block;font-size:16px}
+.get{display:grid;gap:8px}.get .b:not(.go){background:#d5efed;color:var(--ink)}
+details{margin-top:12px;font-size:14px}summary{font-weight:800;cursor:pointer}details p,details ol{margin-top:8px}ol{padding-left:19px}a{color:#075f68}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,#stage:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+#busy{position:fixed;left:28px;top:150px;color:#fff;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}#busy.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:820px){
+  body{overflow:auto;height:auto}html{height:auto}
+  #stage{position:sticky;top:0;height:58svh;z-index:0;touch-action:pan-y}
+  h1{position:absolute;left:16px;top:12px;z-index:1}#busy{position:absolute;left:16px;top:84px;z-index:1}
+  #slidebox{position:relative;left:0;bottom:0;width:100%;border-radius:0;z-index:2;background:#04323a}
+  aside{position:relative;inset:auto;width:100%;border-radius:0;z-index:2;overflow:visible;padding:20px 16px 32px}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="A clear tile in a red card frame, held in front of a sheet of paper. Sunlight goes through the tile and makes the picture on the paper. Drag to look around."></canvas>
+<h1>Caustic Remarks</h1>
+<div id="busy" role="status">Bending the light…</div>
+<div id="slidebox">
+  <label class="s">Slide the tile <output id="gapO"></output><input id="gap" type="range" min="3" max="180" value="100"><small id="gapS"></small></label>
+  <div class="row"><button class="b" id="turn">Look at the bumps</button><button class="b" id="snap">Back into focus</button></div>
+</div>
+<aside>
+  <p>A clear tile that bends sunlight into your picture.</p>
+  <div class="pics" role="group" aria-label="Picture">
+    <button data-k="girl" aria-label="Study of a Young Woman, by Vermeer"></button><button data-k="wave" aria-label="The Great Wave, by Hokusai"></button><button data-k="vincent" aria-label="Self-portrait, by Van Gogh"></button>
+    <button data-k="draw">Draw</button><button data-k="words">Words</button><button data-k="photo">Photo</button>
+  </div>
+  <input type="file" id="file" accept="image/*" hidden>
+  <div class="with"><canvas id="pad" width="512" height="512" aria-label="The picture you asked for"></canvas>
+    <div><input type="text" id="text" maxlength="24" value="HELLO SUN" aria-label="Words" hidden><p class="hint" id="say"></p><button class="b" id="clear" hidden>Start again</button></div></div>
+  <label class="s">Tile width <output id="WO"></output><input id="W" type="range" min="50" max="200" step="5" value="100"></label>
+  <label class="s">Distance to the paper <output id="DO"></output><input id="D" type="range" min="80" max="600" step="10" value="200"><small id="DS"></small></label>
+  <label class="s">How dark the shadows are <output id="KO"></output><input id="K" type="range" min="50" max="98" value="95"><small>Lighter shadows make a flatter tile that is easier to cut.</small></label>
+  <label class="s">Polishing mistakes <output id="PO"></output><input id="P" type="range" min="0" max="30" value="0"><small>Lumps left by hand sanding, a few mm wide. This is what spoils real ones.</small></label>
+  <hr>
+  <dl><dt>Thinnest and thickest part</dt><dd id="rel">–</dd><dt>Blur from the size of the sun</dt><dd id="blur">–</dd><dt>Match with your picture, after that blur</dt><dd id="fit">–</dd></dl>
+  <div class="hot"><b id="hot">This can start a fire</b><span id="hotS">Working out the hottest spot…</span></div>
+  <div class="get">
+    <button class="b go" id="stl">Save the tile (STL)</button>
+    <button class="b" id="png">Save as a height map for a CNC router (PNG)</button>
+    <label class="hint"><input type="checkbox" id="fine"> Fine detail. Slower, and about 53 MB</label>
+  </div>
+  <details><summary>How to make one</summary>
+    <ol><li>Cut it from clear acrylic on a CNC router with a small ball-nose bit, or print it in clear resin.</li><li>Sand the bumpy side wet, with finer and finer paper, then polish until it is as clear as a window. Go gently: the bumps are the picture.</li><li>Mount it in a card frame bigger than the tile, so the paper behind is in shade.</li><li>Point the flat side straight at the sun, with the bumps facing the paper. Slide it until the picture comes into focus.</li></ol>
+    <p><b>Nobody has made one from this page yet.</b> Everything here is a simulation. Other people have made tiles like this with similar methods, so it can be done, but expect to try more than once.</p></details>
+  <details><summary>How it works</summary><p>Where the picture is bright, the tile gathers light from a wider patch. Where it is dark, it spreads light out. The page finds the way to move the light around that shifts it the least, then finds the bumps that bend each ray to the right place. There is no AI in it. It is geometry.</p><p>The light on the paper is traced through the finished bumps, not pasted on.</p></details>
+  <details><summary>Credits</summary><p>The idea is about 15 years old. The way to work out the bumps follows <a href="https://infoscience.epfl.ch/record/201509">Schwartzburg and others at EPFL</a> and <a href="https://mattferraro.dev/posts/caustics-engineering">Matt Ferraro</a>, and the solver is by Jacobs and Léger. <a href="https://github.com/Backfire-22/CausticStudio">Caustic Studio</a> is a fuller tool to install on a computer. Paintings from The Met, public domain.</p><p><a href="https://github.com/AyazAI/caustic-remarks">Code, MIT licence</a></p></details>
+</aside>
+<script type="module">SCRIPT</script>
+</body>
+</html>
